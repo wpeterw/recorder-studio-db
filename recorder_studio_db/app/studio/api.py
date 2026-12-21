@@ -302,6 +302,7 @@ async def db_status(s: Studio, msg: dict) -> dict:
         "engine": engine,
         "sqlite_file": s.sqlite_file,
         "backend": s.backend,
+        "external": bool(s.server and getattr(s.server, "external_url", None)),
         "engines": list(ENGINES),
         "target_url": engines.mask_url(target) if target else None,
         "current_url": engines.mask_url(current) if current else None,
