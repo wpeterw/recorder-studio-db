@@ -195,7 +195,14 @@ class Studio:
         return self.config_dir / self.sqlite_file
 
     def make_server(self) -> engines.DatabaseServer | None:
-        server = engines.DatabaseServer(self.engine) if self.engine in ("postgresql", "mariadb") else None
+        options = addon_options()
+        external_url = str(options.get("external_db_url") or "").strip() or None
+        if self.engine not in ("postgresql", "mariadb"):
+            server = None
+        elif external_url:
+            server = engines.DatabaseServer(self.engine, external_url=external_url)
+        else:
+            server = engines.DatabaseServer(self.engine)
         if server:
             server.on_ready = self.resume_recorder  # the server is back: let a waiting recorder continue
         return server
@@ -327,6 +334,8 @@ class Studio:
         if engine == "sqlite":
             name = self.sqlite_file
             return None if name == DEFAULT_SQLITE_FILE else f"sqlite:////config/{name}"
+        if self.server and getattr(self.server, "external_url", None):
+            return self.server.external_url
         return engines.build_db_url(engine, await self.ha.addon_hostname(), self.server.creds if self.server else engines.load_credentials())
 
     async def analyze(self, full: bool = True) -> dict[str, Any]:

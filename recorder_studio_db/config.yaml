@@ -23,8 +23,10 @@ map:
 options:
   engine: sqlite
   sqlite_file: home-assistant_v2.db
+  external_db_url: ""
   log_level: info
 schema:
   engine: list(sqlite|postgresql|mariadb)
   sqlite_file: str
+  external_db_url: str
   log_level: list(debug|info|warning|error)
